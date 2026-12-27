@@ -1,0 +1,128 @@
+// prisma/schema.prisma
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CourierStatus {
+  AVAILABLE
+  ON_ROUTE
+  OFF_SHIFT
+}
+
+enum DispatchStatus {
+  QUEUED
+  IN_TRANSIT
+  DELIVERED
+  EXCEPTION
+}
+
+enum Priority {
+  STANDARD
+  EXPRESS
+}
+
+model Tenant {
+  revision         Int               @default(0)
+  sandbox          Boolean           @default(false)
+  receipts         MutationReceipt[]
+  id               String            @id
+  name             String
+  regionCode       String            @unique
+  activeHubAddress String
+  createdAt        DateTime          @default(now())
+
+  inventory   InventorySku[]
+  couriers    Courier[]
+  dispatches  DispatchBatch[]
+  auditEvents AuditEvent[]
+}
+
+model InventorySku {
+  id               String   @id @default(cuid())
+  tenantId         String
+  skuCode          String
+  name             String
+  category         String
+  unitsOnHand      Int
+  reorderThreshold Int
+  updatedAt        DateTime @updatedAt
+
+  tenant     Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  dispatches DispatchBatch[]
+
+  @@unique([tenantId, skuCode])
+  @@index([tenantId])
+}
+
+model Courier {
+  id              String        @id @default(cuid())
+  tenantId        String
+  fullName        String
+  vehicle         String
+  status          CourierStatus @default(AVAILABLE)
+  activeLoadCount Int           @default(0)
+  maxCapacity     Int
+  createdAt       DateTime      @default(now())
+
+  tenant     Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  dispatches DispatchBatch[]
+
+  @@index([tenantId, status])
+}
+
+model DispatchBatch {
+  id              String         @id @default(cuid())
+  tenantId        String
+  manifestCode    String         @unique
+  destinationZone String
+  recipientOrg    String
+  skuId           String
+  quantity        Int
+  courierId       String?
+  status          DispatchStatus @default(QUEUED)
+  priority        Priority       @default(STANDARD)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  tenant  Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  sku     InventorySku @relation(fields: [skuId], references: [id], onDelete: Restrict)
+  courier Courier?     @relation(fields: [courierId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, status])
+}
+
+model AuditEvent {
+  id            String   @id @default(cuid())
+  tenantId      String
+  entityType    String
+  entityId      String
+  action        String
+  actorRole     String   @default("DISPATCHER")
+  previousState Json?
+  nextState     Json?
+  createdAt     DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+}
+
+model MutationReceipt {
+  tenantId    String
+  actor       String
+  key         String
+  fingerprint String
+  result      Json
+  createdAt   DateTime @default(now())
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@id([tenantId, actor, key])
+  @@index([createdAt])
+}

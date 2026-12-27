@@ -1,0 +1,60 @@
+name: Check RelayOPS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: relay
+          POSTGRES_DB: relayops_test
+          POSTGRES_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U relay -d relayops_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://relay:ci-${{ github.run_id }}-${{ github.run_attempt }}@127.0.0.1:5432/relayops_test
+      TZ: America/New_York
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check tracked files for secrets
+        run: bash scripts/check-commit.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+            worker/package-lock.json
+      - run: npm ci && npm ci --prefix server && npm ci --prefix worker
+      - run: npm run check
+      - run: npm --prefix server run build
+      - run: npm --prefix server run migrate
+      - run: npm --prefix server run seed && npm --prefix server run seed
+      - run: npm --prefix server test
+      - name: Check the hosted API and database routines
+        run: |
+          node_modules/.bin/tsc -p worker/tsconfig.json
+          npm --prefix worker test
+          node worker/prepare.mjs | psql "$DATABASE_URL" -v ON_ERROR_STOP=1
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f worker/check.sql
+          npm --prefix worker run build
+      - run: npm run build
+        env:
+          VITE_APP_MODE: demo

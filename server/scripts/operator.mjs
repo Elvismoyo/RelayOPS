@@ -1,0 +1,10 @@
+import { randomBytes, createHash } from 'node:crypto'
+const [id, ...tenantIds] = process.argv.slice(2)
+if (!id || id.length > 64 || !tenantIds.length)
+  throw Error('Usage: npm run operator -- name hub-id [other-hub-id]')
+const token = randomBytes(32).toString('base64url')
+const tokenHash = createHash('sha256').update(token).digest('hex')
+console.log('Give this key only to the named operator. It will be displayed once.')
+console.log(token)
+console.log('Add this record to the RELAYOPS_OPERATORS JSON array in your server secret store.')
+console.log(JSON.stringify({ id, tenantIds, tokenHash }))

@@ -1,0 +1,1 @@
+A dispatch app built with React, TypeScript, Express and PostgreSQL. Dispatchers can reserve stock and courier capacity across delivery hubs.

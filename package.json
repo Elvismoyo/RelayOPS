@@ -1,0 +1,39 @@
+{
+  "name": "relayops",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "check:commit": "bash scripts/check-commit.sh",
+    "dev": "vite",
+    "setup:db": "node scripts/local-db.mjs",
+    "typecheck": "tsc -b",
+    "build": "npm run typecheck && vite build",
+    "lint": "oxlint src tests vite.config.ts",
+    "test": "node --test tests/*.test.ts",
+    "check": "npm run lint && npm test && npm run build",
+    "preview": "vite preview",
+    "deploy": "node scripts/deploy.mjs",
+    "verify:live": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^1.87.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "oxlint": "^1.94.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  },
+  "description": "A multi-hub dispatch and inventory workspace with an interactive demo and REST client.",
+  "engines": {
+    "node": "^22.18.0 || >=24"
+  }
+}

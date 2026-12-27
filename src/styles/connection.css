@@ -1,0 +1,172 @@
+.connect-pill,
+.window-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.connect-pill {
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 700;
+  border-radius: 10px;
+  min-height: 38px;
+  padding: 0 13px;
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+.connect-pill.live,
+.hub-small .online {
+  background: var(--mint);
+  color: var(--green);
+}
+.connect-pill.lost,
+.hub-small .offline {
+  background: var(--cream);
+  color: var(--orange);
+}
+.connect-pill:enabled:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.demo-note .live-status {
+  color: var(--green);
+}
+.demo-note .live-status.lost {
+  color: var(--orange);
+}
+.demo-note .live-status i {
+  background: currentColor;
+}
+.window-link {
+  color: var(--accent);
+  font-weight: 700;
+  width: fit-content;
+  margin-top: 6px;
+  text-decoration: none;
+  gap: 3px;
+}
+.window-link:hover {
+  text-decoration: underline;
+}
+.connect-error {
+  flex-wrap: wrap;
+}
+.connect-error .issue {
+  min-width: min(220px, 100%);
+}
+.change-notice {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 14px;
+  background: var(--cream);
+  color: var(--orange);
+  border-radius: 13px;
+  font-size: 0.9rem;
+}
+.side-end > .side-connect {
+  color: var(--accent);
+  display: none;
+}
+@media (max-width: 1030px) {
+  .side-end > .side-connect {
+    display: flex;
+  }
+}
+@media (min-width: 1031px) and (max-width: 1200px) {
+  .sync span,
+  .sync:after {
+    display: none;
+  }
+  .sync.icon {
+    width: 35px;
+  }
+  .omni kbd {
+    display: none;
+  }
+}
+@media (max-width: 1030px) {
+  .sync span,
+  .sync:after {
+    display: none;
+  }
+  .sync.icon {
+    width: 35px;
+  }
+}
+@media (max-width: 570px) {
+  .top-actions .sync {
+    display: none;
+  }
+  .connect-pill {
+    font-size: 0.76rem;
+    padding: 0 9px;
+    gap: 4px;
+  }
+  .top-left .omni {
+    margin-left: auto;
+  }
+}
+@media (max-width: 468px) {
+  .top .top-actions {
+    gap: 1px;
+  }
+  .top-actions .profile-button {
+    display: none;
+  }
+  .top-actions .connect-pill {
+    padding: 0 8px;
+    min-height: 36px;
+    font-size: 0.78rem;
+    gap: 5px;
+  }
+  .top-left .brand {
+    font-size: 1.1rem;
+    gap: 4px;
+  }
+  .top-left .brand img {
+    width: 25px;
+    height: 25px;
+  }
+  .top .icon {
+    width: 31px;
+  }
+  .top .top-left {
+    gap: 2px;
+  }
+}
+@media (max-width: 403px) {
+  .top-actions .connect-pill svg:not(.spin) {
+    display: none;
+  }
+  .top .brand {
+    font-size: 1rem;
+  }
+  .top .brand img {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media (max-width: 365px) {
+  .top .brand > span {
+    display: none;
+  }
+}
+.manifest-code button {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.25;
+}
+.manifest-code button svg {
+  flex: none;
+}
+.recipient,
+.who {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 380px) {
+  .manifest-table .manifest-code button {
+    font-size: 0.74rem;
+    max-width: 138px;
+  }
+}

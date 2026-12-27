@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="RelayOPS brings dispatches, courier capacity and stock movements together in a multi-hub logistics workspace."
+    />
+    <link rel="icon" href="./relay.svg" type="image/svg+xml" />
+    <link rel="preload" href="./fonts/DMSans_400Regular.woff" as="font" type="font/woff" crossorigin />
+    <title>RelayOPS · Operations overview</title>
+    <script>
+      try {
+        const theme = localStorage.getItem('relayops.theme')
+        if (theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches))
+          document.documentElement.classList.add('dark')
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Enable JavaScript to use RelayOPS.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
